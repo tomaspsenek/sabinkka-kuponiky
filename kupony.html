@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Tvoje kupóny ❤️</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #ff9de2 0%, #c77dff 30%, #e8a0bf 60%, #ffb3c6 100%);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    overflow-x: hidden;
+    padding-bottom: 40px;
+  }
+
+  .hearts-bg {
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 0;
+  }
+
+  .heart-float {
+    position: absolute;
+    bottom: -50px;
+    animation: floatUp linear infinite;
+    opacity: 0;
+    font-size: 20px;
+    user-select: none;
+  }
+
+  @keyframes floatUp {
+    0% { transform: translateY(0) rotate(0deg) scale(0.8); opacity: 0; }
+    10% { opacity: 0.6; }
+    90% { opacity: 0.3; }
+    100% { transform: translateY(-110vh) rotate(30deg) scale(1.2); opacity: 0; }
+  }
+
+  header {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    padding: 48px 20px 24px;
+  }
+
+  header h1 {
+    font-size: clamp(28px, 8vw, 42px);
+    font-weight: 800;
+    color: #fff;
+    text-shadow: 0 2px 20px rgba(160, 40, 100, 0.4);
+    letter-spacing: -0.5px;
+    line-height: 1.2;
+  }
+
+  header p {
+    margin-top: 8px;
+    font-size: clamp(13px, 4vw, 16px);
+    color: rgba(255,255,255,0.85);
+    font-weight: 400;
+    letter-spacing: 0.3px;
+  }
+
+  .grid {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(160px, 43vw), 1fr));
+    gap: 16px;
+    padding: 8px 18px 24px;
+    max-width: 700px;
+    margin: 0 auto;
+  }
+
+  .card-wrapper {
+    perspective: 1000px;
+    height: 220px;
+  }
+
+  .card {
+    width: 100%; height: 100%;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.55s cubic-bezier(0.4, 0.2, 0.2, 1);
+    cursor: pointer;
+    border-radius: 20px;
+  }
+
+  .card.flipped { transform: rotateY(180deg); }
+
+  .card.used { opacity: 0.55; filter: grayscale(0.4); }
+
+  .face {
+    position: absolute;
+    inset: 0;
+    border-radius: 20px;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    overflow: hidden;
+  }
+
+  .front {
+    background: linear-gradient(145deg, rgba(255,255,255,0.95) 0%, rgba(255,240,250,0.95) 100%);
+    border: 1.5px solid rgba(255,255,255,0.7);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 16px;
+    box-shadow: 0 8px 32px rgba(180, 60, 120, 0.18), 0 2px 8px rgba(0,0,0,0.08);
+  }
+
+  .card-emoji {
+    font-size: clamp(36px, 9vw, 48px);
+    line-height: 1;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1));
+    animation: pulse 3s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.06); }
+  }
+
+  .card-title {
+    font-size: clamp(11px, 3vw, 14px);
+    font-weight: 700;
+    color: #8a2561;
+    text-align: center;
+    line-height: 1.3;
+    letter-spacing: 0.1px;
+  }
+
+  .card-subtitle {
+    font-size: clamp(9px, 2.5vw, 11px);
+    color: #c06090;
+    text-align: center;
+    font-weight: 400;
+    line-height: 1.4;
+    padding: 0 4px;
+  }
+
+  .used-badge {
+    position: absolute;
+    top: 10px; right: 10px;
+    background: rgba(200, 80, 120, 0.85);
+    color: white;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    padding: 3px 7px;
+    border-radius: 20px;
+    text-transform: uppercase;
+  }
+
+  .back {
+    background: linear-gradient(145deg, #ffe0f0 0%, #f0d0ff 100%);
+    border: 1.5px solid rgba(255,255,255,0.6);
+    transform: rotateY(180deg);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 18px 14px;
+    box-shadow: 0 8px 32px rgba(180, 60, 120, 0.2);
+  }
+
+  .back-desc {
+    font-size: clamp(11px, 3vw, 13px);
+    color: #7a2050;
+    text-align: center;
+    line-height: 1.5;
+    font-weight: 500;
+  }
+
+  .use-btn {
+    background: linear-gradient(135deg, #e0559a, #c034c9);
+    color: white;
+    border: none;
+    border-radius: 50px;
+    padding: 10px 18px;
+    font-size: clamp(11px, 3vw, 13px);
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: 0.3px;
+    box-shadow: 0 4px 14px rgba(190, 50, 150, 0.35);
+    transition: transform 0.15s, box-shadow 0.15s, opacity 0.2s;
+    white-space: nowrap;
+  }
+
+  .use-btn:active { transform: scale(0.94); box-shadow: 0 2px 8px rgba(190,50,150,0.25); }
+  .use-btn:disabled { opacity: 0.5; cursor: default; }
+
+  .secret .front {
+    background: linear-gradient(145deg, #2d0a3a, #5a1070);
+    border: 1.5px solid rgba(255, 100, 200, 0.3);
+  }
+
+  .secret .card-emoji { animation: secretPulse 2s ease-in-out infinite; }
+
+  @keyframes secretPulse {
+    0%, 100% { transform: scale(1); filter: drop-shadow(0 0 0px #ff69b4); }
+    50% { transform: scale(1.08); filter: drop-shadow(0 0 10px #ff69b4); }
+  }
+
+  .secret .card-title { color: #ffb3e6; }
+  .secret .card-subtitle { color: #dd88cc; }
+
+  .secret .back {
+    background: linear-gradient(145deg, #3a0a4a, #6a1080);
+  }
+
+  .secret .back-desc { color: #ffccee; }
+
+  .secret .use-btn {
+    background: linear-gradient(135deg, #ff69b4, #8b00ff);
+    box-shadow: 0 4px 18px rgba(255, 105, 180, 0.5);
+  }
+
+  .overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(100, 20, 80, 0.55);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    animation: fadeIn 0.2s ease;
+  }
+
+  .overlay.show { display: flex; }
+
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+  .popup {
+    background: linear-gradient(145deg, #fff0f8, #f5e0ff);
+    border-radius: 28px;
+    padding: 36px 28px 28px;
+    text-align: center;
+    max-width: 320px;
+    width: 100%;
+    box-shadow: 0 20px 60px rgba(150, 30, 100, 0.3);
+    border: 1.5px solid rgba(255,255,255,0.8);
+    animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  @keyframes popIn {
+    from { transform: scale(0.7) translateY(20px); opacity: 0; }
+    to { transform: scale(1) translateY(0); opacity: 1; }
+  }
+
+  .popup-emoji { font-size: 56px; line-height: 1; margin-bottom: 12px; }
+
+  .popup h2 {
+    font-size: 22px;
+    font-weight: 800;
+    color: #8a2561;
+    margin-bottom: 8px;
+  }
+
+  .popup p {
+    font-size: 14px;
+    color: #b05080;
+    line-height: 1.5;
+    margin-bottom: 24px;
+  }
+
+  .popup-close {
+    background: linear-gradient(135deg, #e0559a, #c034c9);
+    color: white;
+    border: none;
+    border-radius: 50px;
+    padding: 13px 32px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(190, 50, 150, 0.35);
+    transition: transform 0.15s;
+    width: 100%;
+  }
+
+  .popup-close:active { transform: scale(0.96); }
+
+  .tap-hint {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    color: rgba(255,255,255,0.7);
+    font-size: 13px;
+    padding: 0 20px 12px;
+    letter-spacing: 0.2px;
+  }
+</style>
+</head>
+<body>
+
+<div class="hearts-bg" id="heartsBg"></div>
+
+<header>
+  <h1>Tvoje kupóny ❤️</h1>
+  <p>Každý kupón je kúsok lásky pre teba 💕</p>
+</header>
+
+<p class="tap-hint">Klepni na kupón, aby si ho otočila ✨</p>
+
+<div class="grid" id="grid"></div>
+
+<div class="overlay" id="overlay">
+  <div class="popup">
+    <div class="popup-emoji" id="popupEmoji">😏</div>
+    <h2 id="popupTitle">Kupón použitý!</h2>
+    <p id="popupMsg">Teraz si vymôžeš čo chceš. Zaslúžiš si to! 💖</p>
+    <button class="popup-close" onclick="closePopup()">Zavrieť 💋</button>
+  </div>
+</div>
+
+<script>
+const coupons = [
+  {
+    emoji: "💆",
+    title: "Masáž podľa výberu",
+    subtitle: "Relax session anytime",
+    desc: "Relax session kedy chceš. Vyber si druh masáže a ja sa postarám o zvyšok. ✨",
+    popEmoji: "💆‍♀️",
+    popMsg: "Nájdi si pohodlné miesto a nechaj sa rozmaznávať. Zaslúžiš si to!",
+    secret: false
+  },
+  {
+    emoji: "🎬",
+    title: "Movie Night",
+    subtitle: "Ty vyberáš film aj snacky",
+    desc: "Tvoj výber, tvoj večer. Film + snacky na tvoj vkus, bez diskusií. 🍿",
+    popEmoji: "🎬",
+    popMsg: "Zapni čo chceš a ja zaobstarám jedlo. Tvoj večer, tvoje pravidlá!",
+    secret: false
+  },
+  {
+    emoji: "🍔",
+    title: "Cheat Day",
+    subtitle: "Ideme jesť kam chceš",
+    desc: "Žiadne kompromisy. Ideme presne tam, kde chceš ty. Fast food? Fancy? Ty rozhoduješ. 🍕",
+    popEmoji: "🍔",
+    popMsg: "Vyber reštauráciu a ideme! Dnes platíš len dobrá nálada.",
+    secret: false
+  },
+  {
+    emoji: "😏",
+    title: "Wildcard",
+    subtitle: "Môžeš použiť na čokoľvek",
+    desc: "Tvoja tajná zbraň. Použiť môžeš na čokoľvek čo chceš. Neodmietnem. 🃏",
+    popEmoji: "😏",
+    popMsg: "Povedz čo chceš. Dohoda je dohoda... tento kupón platí na čokoľvek!",
+    secret: false
+  },
+  {
+    emoji: "❤️",
+    title: "Cuddle Time",
+    subtitle: "Bez mobilov, len my",
+    desc: "Telefóny preč, svet preč. Len my dvaja, objatia a ticho. 🫶",
+    popEmoji: "🥰",
+    popMsg: "Telefóny na silent. Dnes večer patríme len sebe. 100% prítomnosť garantovaná.",
+    secret: false
+  },
+  {
+    emoji: "🛁",
+    title: "Kúpeľ pre dvoch",
+    subtitle: "Teplá voda, sviečky, pohoda",
+    desc: "Pripravím teplý kúpeľ so sviečkami a budem celý večer len tvoj. 🕯️",
+    popEmoji: "🛁",
+    popMsg: "Sviečky, teplá voda a ja. Večer patrí nám dvom.",
+    secret: false
+  },
+  {
+    emoji: "☕",
+    title: "Raňajky do postele",
+    subtitle: "Vstávaj až keď chceš",
+    desc: "Ty sa len prebuď. Káva, jedlo a dobré ráno — všetko prinesiem ja. 🥐",
+    popEmoji: "☕",
+    popMsg: "Zostaň v posteli. Raňajky prídu samy... teda prínesiem ich ja. 🥰",
+    secret: false
+  },
+  {
+    emoji: "🚗",
+    title: "Výlet prekvapenie",
+    subtitle: "Ja vyberám, ty si len sadneš",
+    desc: "Sadni do auta, ja riadim. Kam ideme? To je prekvapenie. Len si užívaj. 🗺️",
+    popEmoji: "🚗",
+    popMsg: "Priprav sa na cestu! Kam? Uvidíš. Sľubujem, bude to stáť za to.",
+    secret: false
+  },
+  {
+    emoji: "🎵",
+    title: "Tanec doma",
+    subtitle: "Tvoja pieseň, môj tanec",
+    desc: "Zapni svoju obľúbenú pieseň a ja s tebou zatancujem. Aj keby som nevedel. 💃",
+    popEmoji: "🎵",
+    popMsg: "Pusti pieseň. Nezáleží na tom, ako to vyzerá — záleží len na tom, že sme spolu.",
+    secret: false
+  },
+  {
+    emoji: "📸",
+    title: "Fotenie spolu",
+    subtitle: "Spomienky na celý život",
+    desc: "Ideme von, robíme fotky a vytvoríme spomienky. Ty si modelka, ja fotograf. 📷",
+    popEmoji: "📸",
+    popMsg: "Vyber outfit, ja vyberiem miesto. Dnes robíme spomienky.",
+    secret: false
+  },
+  {
+    emoji: "🌙",
+    title: "Neskorý večer vonku",
+    subtitle: "Prechádzka pod hviezdami",
+    desc: "Nočná prechádzka, len my dvaja. Čerstvý vzduch, ticho a tvoja ruka v mojej. 🌟",
+    popEmoji: "🌙",
+    popMsg: "Oblečme sa a vyjdeme von. Noc je naša.",
+    secret: false
+  },
+  {
+    emoji: "🎮",
+    title: "Tvoje pravidlá",
+    subtitle: "Celý deň len podľa teba",
+    desc: "Jeden deň, kde rozhoduješ len ty. Čo robíme, kde ideme, čo jeme. Tvoja hra. 👑",
+    popEmoji: "👑",
+    popMsg: "Dnes si kráľovná. Každé tvoje prianie je rozkaz.",
+    secret: false
+  },
+  {
+    emoji: "💌",
+    title: "List od srdca",
+    subtitle: "Napísaný rukou, len pre teba",
+    desc: "Napíšem ti list rukou. Nie správu, nie post — skutočný list, čo môžeš schovať. ✍️",
+    popEmoji: "💌",
+    popMsg: "Dám si záležať na každom slove. Budeš ho mať do týždňa.",
+    secret: false
+  },
+  {
+    emoji: "🧁",
+    title: "Pečieme spolu",
+    subtitle: "Cesto, múka a dobrá nálada",
+    desc: "Vyberieš recept, ja zaobstarám suroviny a pečieme spolu. Čo sa pokazí, zjedáme aj tak. 🍰",
+    popEmoji: "🧁",
+    popMsg: "Vyber čo chceš upiecť. Nakúpim všetko a dnes večer sme šéfkuchári.",
+    secret: false
+  },
+  {
+    emoji: "🔥",
+    title: "Secret Kupón",
+    subtitle: "Prekvapenie čaká...",
+    desc: "Obsah tohto kupóna ostáva tajomstvom... až do použitia. Odváž sa. 🔮",
+    popEmoji: "🔥",
+    popMsg: "Oooh, si odvážna! Čo presne dostaneš? To zistíš osobne... 😈💋",
+    secret: true
+  }
+];
+
+let activeCardIndex = null;
+const grid = document.getElementById('grid');
+
+coupons.forEach((c, i) => {
+  const wrapper = document.createElement('div');
+  wrapper.className = 'card-wrapper';
+
+  const card = document.createElement('div');
+  card.className = 'card' + (c.secret ? ' secret' : '');
+  card.dataset.index = i;
+
+  card.innerHTML = `
+    <div class="face front">
+      <div class="card-emoji">${c.emoji}</div>
+      <div class="card-title">${c.title}</div>
+      <div class="card-subtitle">${c.subtitle}</div>
+    </div>
+    <div class="face back">
+      <div class="back-desc">${c.desc}</div>
+      <button class="use-btn" onclick="useCoupon(event, ${i})">Použiť kupón 💋</button>
+    </div>
+  `;
+
+  card.addEventListener('click', (e) => {
+    if (e.target.classList.contains('use-btn')) return;
+    card.classList.toggle('flipped');
+  });
+
+  wrapper.appendChild(card);
+  grid.appendChild(wrapper);
+});
+
+function useCoupon(e, index) {
+  e.stopPropagation();
+  const c = coupons[index];
+  const card = grid.querySelectorAll('.card')[index];
+
+  document.getElementById('popupEmoji').textContent = c.popEmoji;
+  document.getElementById('popupTitle').textContent = 'Kupón použitý ' + (c.secret ? '🔥' : '😏');
+  document.getElementById('popupMsg').textContent = c.popMsg;
+
+  document.getElementById('overlay').classList.add('show');
+  activeCardIndex = index;
+
+  card.classList.add('used');
+  const btn = card.querySelector('.use-btn');
+  btn.disabled = true;
+  btn.textContent = 'Použité ✓';
+
+  if (!card.querySelector('.used-badge')) {
+    const badge = document.createElement('div');
+    badge.className = 'used-badge';
+    badge.textContent = 'Použité';
+    card.querySelector('.front').appendChild(badge);
+  }
+}
+
+function closePopup() {
+  const overlay = document.getElementById('overlay');
+  overlay.classList.remove('show');
+
+  if (activeCardIndex !== null) {
+    const card = grid.querySelectorAll('.card')[activeCardIndex];
+    setTimeout(() => {
+      card.classList.remove('flipped');
+    }, 300);
+    activeCardIndex = null;
+  }
+}
+
+document.getElementById('overlay').addEventListener('click', function(e) {
+  if (e.target === this) closePopup();
+});
+
+function spawnHeart() {
+  const bg = document.getElementById('heartsBg');
+  const h = document.createElement('span');
+  const hearts = ['❤️','💕','💗','💖','💓','🌸','✨','💝'];
+  h.className = 'heart-float';
+  h.textContent = hearts[Math.floor(Math.random() * hearts.length)];
+  h.style.left = Math.random() * 100 + '%';
+  const dur = 7 + Math.random() * 8;
+  h.style.animationDuration = dur + 's';
+  h.style.animationDelay = (Math.random() * 3) + 's';
+  h.style.fontSize = (14 + Math.random() * 16) + 'px';
+  bg.appendChild(h);
+  setTimeout(() => h.remove(), (dur + 3) * 1000);
+}
+
+setInterval(spawnHeart, 800);
+for (let i = 0; i < 6; i++) setTimeout(spawnHeart, i * 300);
+</script>
+</body>
+</html>
